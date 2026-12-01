@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon-32x32.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Meccanismi di simulazione e sorpresa: perché la narrazione generativa è poco creativa</title>
+  <link rel="alternate" hreflang="en"        href="https://storyline-engine.com/en/post-ai-narrazione-parte1">
+  <link rel="alternate" hreflang="it"        href="https://storyline-engine.com/post-ai-narrazione-parte1">
+  <link rel="alternate" hreflang="x-default" href="https://storyline-engine.com/post-ai-narrazione-parte1">
+
+  <!-- Preload self-hosted fonts so they're already in flight before style.css
+       is even parsed — closes the remaining window where the browser paints
+       with the fallback (Georgia/Courier) and then swaps to the real font,
+       which is what still reads as the font "changing size" on reload. -->
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/eb-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <meta name="description" content="Attraverso Close-Up e Sotto gli ulivi di Kiarostami e Parasite di Bong Joon-ho, questo saggio applica la teoria del compression progress di Schmidhuber e i modelli di Open-Endedness (Hughes et al., OMNI) per indagare i limiti narrativi degli LLM.">
+  <link rel="canonical" href="https://storyline-engine.com/post-ai-narrazione-parte1">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Paolo Marocco">
+  <meta property="og:title" content="Meccanismi di simulazione e sorpresa: perché la narrazione generativa è poco creativa">
+  <meta property="og:description" content="Attraverso Close-Up e Sotto gli ulivi di Kiarostami e Parasite di Bong Joon-ho, questo saggio applica la teoria del compression progress di Schmidhuber e i modelli di Open-Endedness (Hughes et al., OMNI) per indagare i limiti narrativi degli LLM.">
+  <meta property="og:url" content="https://storyline-engine.com/post-ai-narrazione-parte1">
+  <meta property="og:image" content="https://storyline-engine.com/assets/bg_new.jpg">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Meccanismi di simulazione e sorpresa: perché la narrazione generativa è poco creativa">
+  <meta name="twitter:description" content="Attraverso Close-Up e Sotto gli ulivi di Kiarostami e Parasite di Bong Joon-ho, questo saggio applica la teoria del compression progress di Schmidhuber e i modelli di Open-Endedness (Hughes et al., OMNI) per indagare i limiti narrativi degli LLM.">
+  <meta name="twitter:image" content="https://storyline-engine.com/assets/bg_new.jpg">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Meccanismi di simulazione e sorpresa: perché la narrazione generativa è poco creativa",
+  "description": "Attraverso Close-Up e Sotto gli ulivi di Kiarostami e Parasite di Bong Joon-ho, questo saggio applica la teoria del compression progress di Schmidhuber e i modelli di Open-Endedness (Hughes et al., OMNI) per indagare i limiti narrativi degli LLM.",
+  "image": "https://storyline-engine.com/assets/bg_new.jpg",
+  "inLanguage": "it",
+  "mainEntityOfPage": "https://storyline-engine.com/post-ai-narrazione-parte1",
+  "author": {
+    "@type": "Person",
+    "name": "Paolo Marocco",
+    "url": "https://storyline-engine.com/about"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Paolo Marocco"
+  }
+}
+  </script>
+
+  <link rel="stylesheet" href="assets/style.css">
+
+  <style>
+    /* ── post body text ───────────────────────────────────── */
+    .post-text {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.15rem;
+      line-height: 1.75;
+      margin: 0 0 1.4em 0;
+    }
+
+    /* ── question / section headers ───────────────────────── */
+    .q-header {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.16em;
+      color: #1A5CB3;
+      text-transform: uppercase;
+      margin: 48px 0 16px;
+    }
+    .q-header:first-of-type { margin-top: 0; }
+
+    .sub-header {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 500;
+      margin: 28px 0 12px;
+    }
+
+    /* ── inline code / math ───────────────────────────────── */
+    .math-inline {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      padding: 0.08em 0.28em;
+      background: rgba(26, 92, 179, 0.06);
+      border-radius: 3px;
+    }
+
+    /* ── formula callout ──────────────────────────────────── */
+    .post-formula {
+      margin: 1.8rem 0;
+      padding: 1.1rem 1.4rem;
+      border-left: 2px solid #1A5CB3;
+      background: rgba(26, 92, 179, 0.04);
+    }
+    .post-formula-label {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #1A5CB3;
+      margin: 0 0 0.45rem 0;
+    }
+    .post-formula-eq {
+      font-family: var(--mono);
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* ── bullet lists ─────────────────────────────────────── */
+    .post-list {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.15rem;
+      line-height: 1.75;
+      margin: 0 0 1.6em 0;
+      padding-left: 1.35em;
+    }
+    .post-list li {
+      margin-bottom: 0.9em;
+    }
+
+    /* ── comparison table ─────────────────────────────────── */
+    .post-table-wrap {
+      margin: 2.2rem 0;
+      overflow-x: auto;
+    }
+    .post-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+    .post-table th {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: left;
+      color: #1A5CB3;
+      padding: 0.75rem 0.9rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.18);
+      border-bottom: 1.5px solid #1A5CB3;
+      vertical-align: bottom;
+    }
+    .post-table td {
+      padding: 0.85rem 0.9rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      vertical-align: top;
+    }
+    .post-table td:first-child {
+      font-weight: 500;
+      width: 24%;
+    }
+
+    /* ── footnote ref ────────────────────────────────────── */
+    sup.fn-ref {
+      font-family: var(--mono);
+      font-size: 0.6em;
+      line-height: 1;
+      vertical-align: super;
+      margin-left: 0.1em;
+    }
+    sup.fn-ref a { text-decoration: none; opacity: 0.55; }
+    sup.fn-ref a:hover { opacity: 1; }
+
+    /* ── footnotes block ─────────────────────────────────── */
+    .footnotes {
+      margin-top: 4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid currentColor;
+      opacity: 0.65;
+    }
+    .footnotes ol {
+      font-family: var(--serif);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      padding-left: 1.4em;
+      margin: 0 0 0 -1.4em;
+      list-style-position: outside;
+    }
+    .footnotes li { margin-bottom: 0.8em; }
+    .fn-back {
+      font-family: var(--mono);
+      font-size: 0.8em;
+      margin-left: 0.4em;
+      text-decoration: none;
+      opacity: 0.5;
+    }
+    .fn-back:hover { opacity: 1; }
+  </style>
+</head>
+<body class="interior">
+
+  <header>
+    <a href="/about" class="nav-item">ABOUT</a>
+    <div class="menu-container">
+      <span class="menu-trigger">ARGOMENTI</span>
+      <div class="menu-dropdown">
+        <a href="/adv"             class="menu-item">ADV</a>
+        <a href="/neural-graphics" class="menu-item">FUMETTI/STORYBOARD</a>
+        <a href="/comfyui"         class="menu-item">COMFYUI</a>
+        <a href="/posts"           class="menu-item">POST</a>
+        <span class="menu-item menu-item--disabled">VIDEO</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-content">
+
+    <p class="section-label" style="color:#00A86B;">Narratologia Computazionale &middot; Teoria del Cinema</p>
+
+    <h1 class="page-title">Meccanismi di simulazione e sorpresa</h1>
+
+    <p class="post-subtitle">
+      Perch&eacute; la narrazione generativa &egrave; poco creativa? Un&rsquo;analisi narratologica esplorativa a partire da sequenze di film autoriali (<em>Close-Up</em> e <em>Sotto gli ulivi</em> di Kiarostami, <em>Parasite</em> di Bong Joon-ho)
+    </p>
+
+    <hr class="divider" style="margin-top: 2.5rem; margin-bottom: 0.5rem;">
+
+    <!-- ── ABSTRACT ───────────────────────────────────────── -->
+    <p class="post-abstract-text" style="opacity:0.85; font-style:italic;">
+	Continuiamo la trattazione di Cinema e AI, dopo il post 'AI e Cinema: L'intelligenza sintetica sta realmente trasformando l'ultima arte?'. A differenza del post precedente, che presentava l'evoluzione degli short-movie dal punto di vista della crescita di autonomia visivo-sonora-testuale in ambito AI, ne presentiamo uno oggi focalizzato sulla creatività narrativa. Il tono è un po' differente nello stile e nei presupposti dal precedente. Mentre il primo era divulgativo e lontano dagli aspetti concettuali, quello di oggi è più teorico, e cerca di penetrare nei meandri degli LLM.  
+	</p>
+	 <p class="post-abstract-text" style="margin-bottom:28px; opacity:0.85; font-style:italic;">
+      Attraverso l&rsquo;analisi di tre opere cinematografiche &mdash; <em>Close-Up</em> e <em>Sotto gli ulivi</em> di Abbas Kiarostami e <em>Parasite</em> di Bong Joon-ho &mdash; questo saggio applica alcuni modelli teorici della creativit&agrave; computazionale, a partire dalla teoria formale del <em>compression progress</em> di J&uuml;rgen Schmidhuber fino alle architetture di <em>Open-Endedness</em> (Hughes et al.) e <em>OMNI</em> (Zhang et al.). L'obiettivo è quello di indagare come la natura dell&rsquo;invenzione narrativa abbia una bassissima probabilità a priori di essere scoperta (o meglio decodificata), quando è molto significativo l'effetto di coinvolgimento narrativo a posteriori. L'incubazione dei Large Language Model, ancorati fin dal Transformer del 2017 e da GPT-1 alla predizione autoregressiva locale, non ha trovato una crescita rilevante nel cambiamento del paradigma iniziale (in breve: generare forme coerenti rispetto al contesto precedente, minimizzando il rischio dell'alterità, e quindi della capacità di sorprendere). Le successive rifiniture tramite correttivi esterni (RLHF/DPO, RAG, <em>test-time compute</em>) hanno migliorato la verosimiglianza lineare rispetto alla ristrutturazione retroattiva dell'informazione già assorbita (un carattere che ha dato risultati sorprendenti nelle discipline formali, nella scrittura di codice e in N soluzioni informatiche sia teoriche che applicative, ma che continua a scontrarsi contro il muro di gomma della creatività poetica e drammaturgica).
+    </p>
+    <p class="post-abstract-text" style="margin-bottom:28px; opacity:0.85; font-style:italic;">
+      Anche quando i modelli vengono estratti dalla generazione lineare e inseriti in cicli evolutivi o di valutazione dell&rsquo;interesse, emerge un nodo irrisolto: questi sistemi spiegano e filtrano varianti locali, ma non sanno seminare le condizioni di una sorpresa capace di saldare domini semantici lontani. 
+    </p>
+
+    <hr class="divider" style="margin-top: 0.5rem; margin-bottom: 2rem;">
+
+    <div class="page-body">
+
+      <div class="post-tags" style="margin-bottom:2rem;">
+        <span class="post-tag tag-cinema">Cinema</span>
+        <span class="post-tag tag-cinema">Modelli Generativi</span>
+        <span class="post-tag tag-cinema">Narrazione</span>
+        <span class="post-tag tag-cinema">Schmidhuber</span>
+      </div>
+
+      <!-- SEZIONE 1 -->
+      <p class="q-header">2017&ndash;2018 &middot; La generazione di testo senza regole predefinite: i modelli autoregressivi si sono fermati a GPT-1</p>
+
+      <p class="post-text">
+        I modelli autoregressivi (uno dei nuclei fondativi degli LLM), basati sulla predizione sequenziale del token successivo a partire dal contesto precedente &mdash; formalizzabile come <span class="math-inline">P(x<sub>t</sub> | x<sub>&lt;t</sub>)</span> &mdash; soffrono innanzitutto di un vincolo di irreversibilit&agrave; temporale. Una volta generato un elemento, il passato diventa immutabile e il sistema non pu&ograve; ristrutturare retroattivamente ci&ograve; che ha elaborato in precedenza per attribuire un nuovo senso globale alla sequenza: in breve, procede in modo strettamente unidirezionale.
+      </p>
+
+      <p class="post-text">
+        L&rsquo;obiettivo con cui vengono addestrati gli LLM &egrave; prevedere efficacemente il seguito, non costruire una rappresentazione complessiva del mondo o della storia. Per questo motivo tendono verso le soluzioni statisticamente pi&ugrave; probabili a partire dai testi su cui hanno appreso: sviluppi lineari e pochi colpi di scena, se non quelli gi&agrave; codificati. L&rsquo;improbabile e l&rsquo;originale non appartengono alla loro attitudine.
+      </p>
+
+      <p class="post-text">
+        A questo si aggiungono altri due limiti. Il primo &egrave; che ogni scelta &mdash; compreso un errore o una deviazione casuale &mdash; diventa la base vincolante delle scelte successive. Il secondo &egrave; l&rsquo;assenza di un vero progetto d&rsquo;insieme: il modello non pianifica l&rsquo;intero arco del racconto, ma produce il testo un frammento alla volta.
+      </p>
+
+      <p class="post-text">
+        Nonostante questi limiti, l&rsquo;architettura di fondo &egrave; rimasta ancorata ai Transformer con <em>self-attention</em> del 2017 e al paradigma <em>decoder-only</em> di GPT-1 del 2018 &mdash; dove un&rsquo;unica struttura elabora sia il testo ricevuto sia quello in corso di generazione, trattandoli come una sola sequenza che si allunga &mdash; per diverse ragioni sistemiche, tra cui l&rsquo;efficienza fisica dell&rsquo;hardware. Addestrare sistemi guidati da un progresso di apprendimento continuo resta infatti computazionalmente instabile. L&rsquo;industria ha cos&igrave; preferito applicare correttivi esterni &mdash; allineamento RLHF/DPO<sup class="fn-ref"><a href="#fn1" id="fnref1">1</a></sup>, memoria RAG e <em>test-time compute</em> (catene di ragionamento lunghe) &mdash; che simulano il ripensamento dentro un flusso lineare senza alterare il motore sottostante. Il risultato &egrave; un paradosso evolutivo: dal 2017 a oggi &egrave; stata perfezionata all&rsquo;estremo l&rsquo;interpolazione statistica sulla superficie del linguaggio, lasciando intatto il limite epistemico originario: il vincolo della predizione locale.
+      </p>
+
+      <!-- SEZIONE 2 -->
+      <p class="q-header">1990&ndash;1994 &middot; Il dispositivo metalinguistico &mdash; Kiarostami: la verosimiglianza si sdoppia</p>
+
+      <p class="post-text">
+        Esaminiamo ora alcuni esempi narratologici, tratti dal cinema d&rsquo;autore, che non avrebbero mai potuto essere generati da un LLM. Iniziamo dal &laquo;ready-made&raquo; di Abbas Kiarostami: la finzione nella finzione. <em>Close-Up</em> (1990) prende le mosse dal caso reale di un uomo, Hossein Sabzian, che si spaccia per il regista Mohsen Makhmalbaf e convince una famiglia borghese che diventer&agrave; protagonista del suo nuovo film: una sorta di cinema del reale in cui i personaggi coincidono con chi li interpreta. Il film, tuttavia, &egrave; inesistente, simulato davanti alla macchina da presa, e nemmeno il regista &egrave; tale, bens&igrave; un impostore che recita quella parte per assaporare l&rsquo;esperienza della regia. In un altro film di Kiarostami, <em>Sotto gli ulivi</em> (1994), un giovane muratore, divenuto attore, interpreta il ruolo della propria stessa professione; quando nella vita reale sul set gli chiedono di eseguire un lavoro di muratura, rifiuta perch&eacute; in quel momento non &egrave; un muratore, ma un attore che sta interpretando un muratore.
+      </p>
+
+      <figure class="post-figure">
+        <img src="assets/post-modelli-ai-cinema/Close-Up.jpg" alt="Close-Up: un uomo con baffi, barba e camicia chiara siede su una poltrona di legno intagliato, accanto a un tavolino" loading="lazy">
+        <figcaption class="post-caption">
+          <span class="caption-title">Close-Up (1990), Abbas Kiarostami</span> &mdash; Il falso regista: Hossein Sabzian.
+        </figcaption>
+      </figure>
+
+      <p class="post-text">
+        Ruolo recitato e ruolo nella vita &mdash; vero nell&rsquo;uno e falso nell&rsquo;altro &mdash; creano due livelli di lettura che tendono ad appiattirsi l&rsquo;uno sull&rsquo;altro. L&rsquo;obiettivo di entrambi i film &egrave; giocare sul confine tra verit&agrave; e verosimiglianza attraverso una frizione continua tra esistenza reale e messa in scena. Dal punto di vista statistico-narratologico dell&rsquo;intelligenza artificiale, il comportamento dei due personaggi non costituisce un picco di consenso statistico (ovvero un&rsquo;ottimizzazione della coerenza a partire da ci&ograve; che precede), n&eacute; risulta prevedibile: il dialogo tra l&rsquo;attore-muratore e il datore di lavoro non segue una progressione lineare, ma apre un contraddittorio su quale ruolo sia pi&ugrave; attendibile. I Large Language Model, al contrario, massimizzano la verosimiglianza locale, favorendo storie lineari che non stupiscono con scarti inattesi n&eacute; sviluppano una dimensione autenticamente metalinguistica.
+      </p>
+
+      <figure class="post-figure">
+        <img src="assets/post-modelli-ai-cinema/au_travers_des_oliviers.jpg" alt="Sotto gli ulivi: una donna in abito rosso cammina accanto a un albero solitario, davanti a un paesaggio di montagne" loading="lazy">
+        <figcaption class="post-caption">
+          <span class="caption-title">Sotto gli ulivi (1994), Abbas Kiarostami</span> &mdash; Scena anonima.
+        </figcaption>
+      </figure>
+
+      <!-- SEZIONE 3 -->
+      <p class="q-header">2019 &middot; Ristrutturazione retroattiva &mdash; Parasite: un&rsquo;ora di commedia, poi la sorpresa horror</p>
+
+      <p class="post-text">
+        In <em>Parasite</em> (2019), Bong Joon-ho attiva un codice riconoscibile per poi sabotarlo dall&rsquo;interno. Per circa un&rsquo;ora la famiglia Kim, povera, si insinua progressivamente nella villa dei ricchi Park, fino a farvi baldoria in loro assenza durante un temporale. Suona il campanello: lo spettatore si aspetta il rientro anticipato dei padroni di casa, ma sulla soglia compare invece l&rsquo;ex governante licenziata. Seguendola in dispensa, la macchina da presa svela un bunker antiatomico sotterraneo dove il marito della donna vive nascosto da anni, come un topo. I Kim, usurpatori fino a quel momento a rischio di scoperta, si ritrovano improvvisamente nel ruolo di scopritori e poi ricattatori di altri profittatori ancora pi&ugrave; vulnerabili, passivi e schiacciati dalla societ&agrave; borghese.
+      </p>
+
+      <figure class="post-figure">
+        <img src="assets/post-modelli-ai-cinema/parasite1.jpg" alt="Parasite, la villa: un ampio salone con pavimento in legno e una grande vetrata affacciata sul giardino" loading="lazy">
+        <figcaption class="post-caption">
+          <span class="caption-title">Parasite (2019), Bong Joon-ho</span> &mdash; La villa dei Park: il salone con la grande vetrata sul giardino.
+        </figcaption>
+      </figure>
+
+      <p class="post-text">
+        Un LLM standard, muovendosi lungo una singola traiettoria di alta probabilit&agrave; locale, trasformerebbe verosimilmente quella prima ora in una farsa sempre pi&ugrave; prevedibile. L&rsquo;autoregressione, infatti, minimizza la sorpresa locale: nel momento in cui genera il nuovo evento, la rete neurale ha gi&agrave; completato l&rsquo;addestramento e i suoi pesi sono congelati. Di conseguenza tende a produrre la continuazione pi&ugrave; probabile &mdash; non certo il marito nascosto nel sottosuolo, bens&igrave; il rientro dei padroni di casa che lo spettatore stesso si attende al suono del campanello. Qui interviene invece la ristrutturazione retroattiva: di fronte al nuovo evento, lo spettatore &egrave; costretto ad aggiornare il proprio modello interno, passando dalla commedia beffarda a una struttura radicalmente diversa &mdash; la metafora del parassitismo sociale declinata in chiave horror. Applicando queste nuove informazioni a ritroso sull&rsquo;intero racconto precedente (un&rsquo;operazione preclusa a un LLM, che procede esclusivamente in avanti), lo spettatore rilegge ci&ograve; che ha gi&agrave; visto e connette immediatamente la festa in salotto con l&rsquo;esistenza del bunker, cui il film aveva accennato in precedenza solo come dettaglio marginale e bizzarro. Minimizzare la sorpresa locale significherebbe lasciare che la festa continui; l&rsquo;arrivo dell&rsquo;ex governante apre invece una traiettoria che da casuale diventa causale, svelando un uomo segregato da anni per sfuggire agli usurai dopo il fallimento della propria attivit&agrave;.
+      </p>
+
+      <p class="post-text">
+        Il problema creativo non consiste dunque nel produrre un evento improbabile &mdash; che in un modello generativo coincide spesso con un&rsquo;allucinazione incoerente &mdash; bens&igrave; nel far s&igrave; che il <em>dopo</em> riorganizzi retroattivamente il <em>prima</em>, restituendo all&rsquo;intera opera una nuova coerenza prima inattesa.
+      </p>
+
+      <!-- SEZIONE 4 -->
+      <p class="q-header">2010 &middot; Fondamenti teorici &mdash; Schmidhuber: il progresso di compressione e la meccanica dei simboli</p>
+
+      <p class="post-text">
+        In <em>Formal Theory of Creativity, Fun, and Intrinsic Motivation</em> (2010), J&uuml;rgen Schmidhuber definisce il valore estetico e la sorpresa interessante come la derivata nel tempo della semplicit&agrave; soggettiva <span class="math-inline">B</span> dei dati <span class="math-inline">D</span> per un osservatore <span class="math-inline">O(t)</span>:
+      </p>
+
+      <div class="post-formula">
+        <p class="post-formula-label">Equazione fondamentale del progresso di compressione (Schmidhuber, 2010)</p>
+        <p class="post-formula-eq">I(D, O(t)) &sim; &part;B(D, O(t)) / &part;t</p>
+      </div>
+
+      <p class="post-text">
+        Il <em>compression progress</em> non equivale alla compressione statica di un&rsquo;informazione (come accade in un archivio zip), bens&igrave; al miglioramento dinamico del modello mentale dell&rsquo;osservatore, che impara a codificare in modo sintetico e ordinato ci&ograve; che prima appariva sovraccarico di elementi eterogenei e apparentemente accessori. Comprendere diventa comprimere. Perch&eacute; ricorrere alla derivata? Secondo un&rsquo;intuizione fisica, la derivata di uno spazio informativo rispetto al tempo equivale a una velocit&agrave;: quanto pi&ugrave; rapidamente diminuiscono i bit necessari a descrivere i dati (cio&egrave; quanto pi&ugrave; cresce la semplicit&agrave; nell&rsquo;unit&agrave; di tempo), tanto pi&ugrave; aumenta la sorpresa interessante nell&rsquo;istante <em>t</em>. Se invece tutto proseguisse secondo lo schema iniziale &mdash; la festa che continua nel suo disordine &mdash; non vi sarebbe alcun incremento di semplicit&agrave;: derivata nulla, quindi noia. Al contrario, se aumentasse soltanto il disordine casuale, crescerebbero i bit necessari alla descrizione a scapito della comprensibilit&agrave;, e la sorpresa significativa verrebbe meno.
+      </p>
+
+      <p class="post-text">
+        Se in <em>Parasite</em> nulla cambiasse dopo la prima ora, subentrerebbe la noia: la derivata prima tenderebbe a zero, poich&eacute; non vi sarebbe alcuna nuova regolarit&agrave; da sintetizzare in un quadro uniforme. Il comportamento iniziale dell&rsquo;ex governante appare indecifrabile e, per un LLM, la catena probabilistica che conduce dalla festa in salotto fino al bunker ha una verosimiglianza prossima allo zero. Poi arriva la folgorazione: lo spettatore rilegge a ritroso l&rsquo;intero film. Il risparmio improvviso di bit sull&rsquo;intera storia accumulata &mdash; ora ricondotta a pochi nuclei strutturali essenziali (il bunker, la governante, il marito nascosto) &mdash; costituisce la ricompensa intrinseca, il <em>fun</em>. La derivata premia proprio il passaggio da uno stato privo di novit&agrave; a una nuova configurazione comprensibile e gratificante. Un LLM pu&ograve; rileggere la propria finestra di contesto, ma in una generazione lineare in avanti non pu&ograve; riscrivere retroattivamente il percorso gi&agrave; compiuto; anche disponendo di un contesto molto esteso o del recupero di informazioni esterne (RAG), dovrebbe comunque individuare l&rsquo;unica catena causale capace di ricomprimere il passato tra un numero sterminato di continuazioni possibili &mdash; un&rsquo;eventualit&agrave; dalla probabilit&agrave; bassissima.
+      </p>
+
+      <h2 class="sub-header">Azioni interne, simboli autoreferenziali e il punto fisso di Kiarostami</h2>
+
+      <p class="post-text">
+        La teoria di Schmidhuber consente anche di spiegare perch&eacute; il dispositivo metalinguistico di Kiarostami operi in modo opposto rispetto alla svolta narrativa di Bong Joon-ho. A questo scopo conviene richiamare la distinzione formulata da Schmidhuber tra azioni motorie esterne e azioni interne &mdash; le operazioni mentali con cui un osservatore associa uno stimolo a categorie astratte, come &laquo;muratore&raquo; contro &laquo;attore che recita il muratore&raquo;, fino a fonderle in un simbolo autoreferenziale che include l&rsquo;atto stesso dell&rsquo;osservare &mdash; e osservare come tale meccanismo si incastri in <em>Sotto gli ulivi</em> e <em>Close-Up</em>. Quando il muratore reale di <em>Sotto gli ulivi</em> rifiuta di eseguire un lavoro di muratura perch&eacute; in quel momento sta recitando la parte del muratore &mdash; o quando Sabzian in <em>Close-Up</em> mette in scena un film reale sulla propria impostura &mdash; Kiarostami costringe i due simboli interni (persona reale e personaggio fittizio) a collassare sullo stesso referente fisico, rendendo visibile la macchina da presa che li sta registrando.
+      </p>
+
+      <p class="post-text">
+        Questo chiarimento spiega perch&eacute; lo stupore metalinguistico nasca al primo impatto ma non inneschi un vero design narrativo progressivo. Mentre la struttura di <em>Parasite</em> agisce come un motore diacronico che alimenta l&rsquo;intreccio, il dispositivo di Kiarostami funziona come un punto fisso sincronico (un cortocircuito autoreferenziale), formalizzabile come <span class="math-inline">f(x) = x</span>: se <span class="math-inline">x</span> &egrave; l&rsquo;interpretazione dello spettatore e <span class="math-inline">f</span> il suo aggiornamento dopo una nuova scena, l&rsquo;uguaglianza indica che la nuova scena non modifica la cornice interpretativa iniziale. Una volta svelato il gioco tra persona e personaggio, riapplicare quella stessa chiave alle scene successive non genera nuove attese narrative. Questo regime &egrave; caratterizzato da tre propriet&agrave;:
+      </p>
+
+      <ul class="post-list">
+        <li>
+          <strong>Saturazione istantanea del progresso di compressione:</strong> La prima volta che lo spettatore coglie la sovrapposizione (&laquo;l&rsquo;attore che fa il muratore &egrave; un vero muratore&raquo;), la mente fonde due categorie prima distinte in un unico meta-simbolo autoreferenziale. Riprendendo l&rsquo;equazione del progresso di compressione di Schmidhuber, questo risparmio improvviso genera un picco immediato di sorpresa (<span class="math-inline">&part;B/&part;t &gt; 0</span>). Tuttavia, una volta formato quel meta-simbolo, la regola diventa nota e rimane invariata per il resto del film: ogni scena successiva viene gi&agrave; compressa da quella stessa cornice mentale, facendo ricadere a zero la derivata (<span class="math-inline">&part;B/&part;t &approx; 0</span>) e con essa lo stimolo di novit&agrave;.
+        </li>
+        <li>
+          <strong>Assenza di variabili nascoste (superficie totale):</strong> Un design narrativo progressivo richiede che esistano variabili latenti non ancora osservate &mdash; come il bunker sotterraneo in <em>Parasite</em> &mdash; la cui scoperta costringa a ricalibrare retroattivamente gli eventi passati. L&rsquo;appiattimento della finzione sulla realt&agrave; elimina invece ogni profondit&agrave; nascosta ed espone tutto sulla superficie del presente (&laquo;ci&ograve; che vedi&raquo; &egrave; esattamente ci&ograve; che sta accadendo davanti alla macchina da presa). Non essendoci pi&ugrave; un &laquo;dietro&raquo; da svelare, il racconto non dispone di un gradiente causale su cui innestare svolte successive.
+        </li>
+        <li>
+          <strong>Il rischio di manierismo da specializzazione:</strong> Se si specializza un modello linguistico su esempi che ripetono la sovrapposizione tra realt&agrave; e finzione, il modello pu&ograve; imparare a favorire quella struttura, tendendo a produrre varianti poco attraenti. Durante la generazione i pesi del modello non cambiano<sup class="fn-ref"><a href="#fn2" id="fnref2">2</a></sup>, anche se il testo prodotto pu&ograve; variare; lo spettatore, invece, riconosce la formula e la trova progressivamente meno sorprendente. L&rsquo;addestramento specializzato pu&ograve; quindi riprodurre un dispositivo metalinguistico senza garantire nuove scoperte narrative<sup class="fn-ref"><a href="#fn3" id="fnref3">3</a></sup>. Fa eccezione <em>Close-Up</em>, dove l&rsquo;appiattimento tra finzione e realt&agrave; &egrave; dichiarato fin dall&rsquo;inizio ma si innestano altri due meccanismi di carattere diverso: da un lato seguire le riprese del film nel film come se lo spettatore abitasse anche il livello diegetico del finto set, dall&rsquo;altro la <em>suspense</em> legata allo smascheramento di un uomo qualunque che si finge un regista celebre.
+        </li>
+      </ul>
+
+      <h2 class="sub-header">Due regimi della sorpresa cinematografica a confronto</h2>
+
+      <div class="post-table-wrap">
+        <table class="post-table">
+          <thead>
+            <tr>
+              <th>Dimensione nel modello</th>
+              <th>Punto fisso metalinguistico (Kiarostami)</th>
+              <th>Ristrutturazione retroattiva (Bong Joon-ho)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Operazione simbolica e strutturale</td>
+              <td>Fusione di due simboli (<span class="math-inline">realt&agrave; &equiv; finzione</span>) in un unico meta-simbolo autoreferenziale.</td>
+              <td>Introduzione di una variabile nascosta (bunker) che invalida il modello predittivo corrente.</td>
+            </tr>
+            <tr>
+              <td>Rapporto con il passato narrativo</td>
+              <td>Superficie totale: nessuna variabile latente pregressa da decifrare.</td>
+              <td>Riscrittura causale: unifica e risemantizza indizi fisici e spaziali disseminati nei primi 60 minuti.</td>
+            </tr>
+            <tr>
+              <td>Andamento della derivata <span class="math-inline">&part;B/&part;t</span></td>
+              <td>Impulso unico al riconoscimento iniziale, seguito da un plateau piatto (<span class="math-inline">&part;B/&part;t &approx; 0</span>).</td>
+              <td>Picchi ripetuti lungo l&rsquo;asse temporale ogni volta che la rivelazione ricomprime l&rsquo;intera storia passata.</td>
+            </tr>
+            <tr>
+              <td>Effetto sul design narrativo</td>
+              <td>Statico / Contemplativo: sospende l&rsquo;intreccio e apre all&rsquo;osservazione fenomenologica del reale.</td>
+              <td>Dinamico / Drammaturgico: innesca una catena di reazioni e capovolgimenti di potere tra i personaggi.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SEZIONE 5 -->
+      <p class="q-header">2024 &middot; Open-endedness e modelli evolutivi &mdash; Hughes, OMNI e i limiti dei sistemi generativi a diramazione</p>
+
+      <p class="post-text">
+        Esaminiamo ora due lavori pi&ugrave; recenti (2024) sulle nuove frontiere della creativit&agrave; computazionale affrontate attraverso il paradigma degli LLM. Nel lavoro di Edward Hughes et al. (<em>&laquo;Open-Endedness is Essential for Artificial Superhuman Intelligence&raquo;</em>, Google DeepMind, ICML 2024), gli autori riprendono i limiti dei Transformer spostando il baricentro dalla predizione statica della sequenza pi&ugrave; probabile alla co-evoluzione tra un generatore di vincoli o ambienti e un osservatore che apprende. I <em>Foundation Models</em> attuali sono addestrati tramite apprendimento imitativo statico (massimizzazione della verosimiglianza su un corpus fisso) e rifiniti mediante ottimizzazione su preferenze statiche (come nei processi di <em>Reinforcement Learning</em>). Secondo i ricercatori di DeepMind, questo paradigma impedisce strutturalmente l&rsquo;emergere di novit&agrave; autentiche per due ragioni che ritroviamo direttamente nella prima parte di <em>Parasite</em>: la prosecuzione inerziale dello stile e degli eventi gi&agrave; stabiliti dal contesto (la festa) e la penalizzazione di qualsiasi deviazione brusca (l&rsquo;irruzione del bunker).
+      </p>
+
+      <p class="post-text">
+        Hughes et al. propongono di superare questo limite partendo proprio dalla formalizzazione di Schmidhuber e innestando i <em>Foundation Models</em> all&rsquo;interno di cicli di <em>Open-Endedness</em> (OE): sistemi capaci di produrre artefatti contemporaneamente <strong>nuovi</strong> (imprevedibili per il modello attuale) e <strong>apprendibili</strong> (capaci di indurre un aggiornamento strutturale nel modello dell&rsquo;osservatore). Anzich&eacute; campionare i token a massima verosimiglianza, un modello generativo viene impiegato come operatore di mutazione semantica dentro un archivio evolutivo che conserva e ricombina varianti lungo assi ortogonali &mdash; dalla finzione recitativa alla brutalit&agrave; materiale dell&rsquo;esistenza<sup class="fn-ref"><a href="#fn4" id="fnref4">4</a></sup>. A differenza di un&rsquo;allucinazione casuale (come l&rsquo;irruzione di un elemento fantascientifico slegato dal mondo del racconto), la scoperta del bunker aggiorna positivamente il modello mentale dello spettatore, riorganizzando l&rsquo;intero senso della prima ora.
+      </p>
+
+      <figure class="post-figure">
+        <img src="assets/post-modelli-ai-cinema/parasite2.jpg" alt="Parasite, la festa in giardino: gli invitati applaudono intorno a una torta di compleanno con le candeline" loading="lazy">
+        <figcaption class="post-caption">
+          <span class="caption-title">Parasite (2019), Bong Joon-ho</span> &mdash; La festa finale in giardino, prima del massacro.
+        </figcaption>
+      </figure>
+
+      <p class="post-text">
+        Nel paper di Jenny Zhang et al. (<em>&laquo;OMNI: Open-endedness via Models of human Notions of Interestingness&raquo;</em>, ICLR 2024) viene affrontato proprio il punto cieco in cui si incagliano sia gli LLM autoregressivi sia le formulazioni puramente algoritmiche<sup class="fn-ref"><a href="#fn5" id="fnref5">5</a></sup>. L&rsquo;intuizione centrale di OMNI &egrave; un ribaltamento architetturale: i <em>Foundation Models</em> diventano particolarmente efficaci quando vengono estratti dal ciclo di generazione pura e impiegati come valutatori dinamici di ci&ograve; che &egrave; &laquo;creativamente interessante&raquo;. OMNI risponde cos&igrave; a un limite dei metodi guidati dal solo progresso di apprendimento: esistono infinite varianti di compiti apprendibili, ma la stragrande maggioranza &egrave; banale. Un <em>Foundation Model</em> pre-addestrato su grandi corpora funge quindi da <em>Model of Interestingness</em>: riceve la descrizione dell&rsquo;ambiente, l&rsquo;elenco dei compiti gi&agrave; padroneggiati dall&rsquo;agente e quelli candidati, classificandoli con un giudizio binario (<em>True</em> o <em>False</em>: interessante oppure no) a partire da campioni di compiti ad alto tasso di successo. Il progresso di apprendimento viene invece stimato statisticamente confrontando due medie mobili delle prestazioni nel tempo &mdash; una pi&ugrave; reattiva e una pi&ugrave; lenta &mdash; la cui distanza segnala dove la competenza sta effettivamente evolvendo. L&rsquo;agente si esercita sui compiti selezionati e il ciclo riparte, operando come un filtro evolutivo pi&ugrave; che come un generatore autonomo. Pur trattandosi di un&rsquo;architettura ingegnosa, il suo limite creativo risiede proprio nella funzione che stima l&rsquo;interesse.
+      </p>
+
+      <p class="post-text">
+        Applicato al caso di <em>Parasite</em>, ad esempio, OMNI potrebbe generare nuovi espedienti comici per prolungare la festa dei Kim senza farli scoprire: varianti curiose e capaci di mantenere viva l&rsquo;attenzione, ma prigioniere di una continuit&agrave; inerziale che non approderebbe mai a una svolta capace di ribaltare l&rsquo;intero impianto della storia. <em>Parasite</em> punta invece sulla saldatura originale di concetti distantissimi nello spazio delle narrazioni possibili: l&rsquo;architettura modernista della villa, un rifugio antiatomico nato dalla paura geopolitica della Corea del Nord e il parassitismo domestico &mdash; domini semantici non deducibili dalla sola festa iniziale, che con un singolo snodo capovolgono il senso del racconto.
+      </p>
+
+      <p class="post-text">
+        Chiudiamo questa prima parte con una domanda cruciale. I framework teorici e architetturali discussi finora sembrano concepiti pi&ugrave; per <em>spiegare</em> la creativit&agrave; che per <em>generarla</em>, mentre gli LLM generalisti riescono a produrre una storia completa, per quanto prevedibile. Se inserissimo l&rsquo;intera prima ora di <em>Parasite</em> nel prompt di un sistema ispirato a OMNI o ai cicli di <em>Open-Endedness</em>, che cosa genererebbe? Proprio la sequenza del bunker? &Egrave; altamente improbabile: il sistema dovrebbe sia aver gi&agrave; seminato quella possibilit&agrave; tra le <em>N</em> traiettorie latenti disperse nella prima parte, sia individuare l&rsquo;espediente drammaturgico per saldare quel contesto con un evento inatteso (il marito nascosto come un topo dall&rsquo;ex governante). Un&rsquo;operazione troppo articolata per l&rsquo;intelligenza artificiale attuale, che dedurrebbe invece molteplici varianti alternative &mdash; e non necessariamente dotate della stessa forza di svolta. Sorge dunque il sospetto che aumentare la creativit&agrave; intesa come capacit&agrave; di produrre soluzioni inaspettate ma plausibili e avvincenti finisca per indebolire la versatilit&agrave; generalista e la fluidit&agrave;, pur talvolta stucchevole, degli LLM nella loro architettura attuale. Nella seconda parte approfondiremo proprio questa tensione tra originalit&agrave; creativa e flessibilit&agrave; generalista.
+      </p>
+
+      <!-- ── FOOTNOTES ─────────────────────────────────────── -->
+      <section class="footnotes">
+        <ol>
+          <li id="fn1">
+            <span>
+              <em>Reinforcement Learning from Human Feedback</em> (RLHF) e <em>Direct Preference Optimization</em> (DPO). La DPO riparametrizza la funzione di ricompensa direttamente in termini del modello di <em>policy</em> e di un modello di riferimento congelato: l&rsquo;allineamento alle preferenze diventa cos&igrave; un obiettivo diretto di classificazione su coppie di risposte preferite e scartate &mdash; in sostanza un classificatore interno alla rete che riallinea i pesi, rendendo l&rsquo;addestramento pi&ugrave; semplice. Entrambi gli approcci aumentano la probabilit&agrave; delle risposte preferite rispetto a quelle scartate, penalizzando implicitamente i forti scostamenti dalla <em>policy</em> di riferimento (un esempio classico dell&rsquo;applicazione del reinforcement learning ai giochi &egrave; l&rsquo;addestramento di agenti su Pac-Man).
+            </span>
+            <a href="#fnref1" class="fn-back" aria-label="back to text">&#8617;</a>
+          </li>
+          <li id="fn2">
+            <span>
+              Sebbene il paper di Schmidhuber sia del 2010, ben precedente agli LLM attuali, l&rsquo;autore utilizza gi&agrave; modelli basati su reti neurali per formalizzare i processi di apprendimento e sorpresa discussi qui.
+            </span>
+            <a href="#fnref2" class="fn-back" aria-label="back to text">&#8617;</a>
+          </li>
+          <li id="fn3">
+            <span>
+              In sintesi, abbiamo il modello di partenza e quello specializzato su nuovi testi (in <em>Close-Up</em> alimentati dall&rsquo;evoluzione del discorso del film interno), ma finch&eacute; non lo si verifica empiricamente non &egrave; dato sapere quanto le svolte risultino sorprendenti e coerenti, n&eacute; quanto rapidamente la sorpresa decada leggendo pi&ugrave; storie in sequenza.
+            </span>
+            <a href="#fnref3" class="fn-back" aria-label="back to text">&#8617;</a>
+          </li>
+          <li id="fn4">
+            <span>
+              Nella prima met&agrave; di <em>Parasite</em> i Kim credono che basti recitare bene un ruolo per attraversare il confine sociale (&laquo;Se avessi tutti questi soldi, sarei anch&rsquo;io cos&igrave; gentile&raquo;). Nella seconda met&agrave; la realt&agrave; fisica distrugge ogni finzione: lo stesso temporale che per i Park &egrave; un piacevole contrattempo romantico da osservare dalla vetrata diventa per i Kim la distruzione materiale della propria casa, e l&rsquo;odore delle acque reflue nel seminterrato &mdash; impossibile da mascherare &mdash; innesca la reazione di disgusto del signor Park che conduce al massacro finale durante la festa di compleanno in giardino.
+            </span>
+            <a href="#fnref4" class="fn-back" aria-label="back to text">&#8617;</a>
+          </li>
+          <li id="fn5">
+            <span>
+              Le formulazioni puramente algoritmiche si basano su una misura calcolabile che indica <em>se</em> il sistema stia imparando qualcosa, ma non <em>se valga la pena</em> impararlo; i modelli linguistici, al contrario, vengono impiegati in OMNI per filtrare informazioni semanticamente coerenti e rilevanti per l&rsquo;essere umano.
+            </span>
+            <a href="#fnref5" class="fn-back" aria-label="back to text">&#8617;</a>
+          </li>
+        </ol>
+      </section>
+
+    </div><!-- /page-body -->
+  </main>
+
+  <a href="/" class="nav-back nav-home" id="home-link">HOME</a>
+  <div class="lang-switch">
+    <a class="lang-btn" href="/en/post-ai-narrazione-parte1">EN</a>
+  </div>
+
+  <script src="/assets/menu.js"></script>
+  <script>
+    window.addEventListener('scroll', () => {
+      document.querySelector('header').classList.toggle('scrolled', window.scrollY > 20);
+    });
+  </script>
+</body>
+</html>
